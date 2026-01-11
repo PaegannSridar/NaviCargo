@@ -1,6 +1,7 @@
 # Imports
 import threading
 import time
+import logging
 import pandas as pd
 import dash
 import plotly.graph_objects as go
@@ -9,6 +10,7 @@ from routing import dm_to_decimal, shortest_maritime_route, build_graph_knn
 from emissions_calculations import emissions_per_km, emissions_factor, container_emissions
 
 
+logging.getLogger().setLevel(logging.ERROR)
 
 # import websocket & dataframe functions
 from ais_data import start_websocket

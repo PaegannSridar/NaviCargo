@@ -1,9 +1,6 @@
-import numpy
 from dash import Dash, html, dcc, callback, Output, Input, State
 import plotly.graph_objects as go
 import pandas as pd
-import threading
-import time
 import warnings
 import logging
 import dash
@@ -13,7 +10,7 @@ import dash
 logging.getLogger().setLevel(logging.ERROR)
 warnings.filterwarnings("ignore")
 
-from ais_data import start_websocket, return_df, ais_df
+from ais_data import return_df
 from mmsi_to_country import mmsi_country_map
 
 ship_type_options = ["Wing In Ground", "Fishing", "Towing", "Towing (Large)", "Dredging or Underwater Operations", "Diving Operations", "Military Operations",
