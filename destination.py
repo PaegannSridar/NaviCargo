@@ -1,9 +1,6 @@
 import pandas as pd
 import re
 from fuzzywuzzy import fuzz, process
-import numpy as np
-import math
-import warnings
 
 # Column names for both dataframes
 column_names = ['Country', 'LOCODE', 'Name', 'Sub-division', 'Function', 'Date', 'Coordinates']

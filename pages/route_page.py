@@ -1,8 +1,7 @@
 import dash
-from dash import html, dcc, Input, Output, State
+from dash import html, dcc
 import pandas as pd
 import plotly.graph_objects as go
-import numpy as np
 
 locode_df = pd.read_csv('UN_LOCODE.csv')
 

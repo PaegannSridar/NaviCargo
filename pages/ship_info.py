@@ -14,7 +14,7 @@ dash.register_page(__name__, path_template="/ship/<mmsi>")
 def extract_ship_info(mmsi):
     df = return_df()
 
-    # Get the dataframe rwo that corresponds to the MMSI
+    # Get the dataframe row that corresponds to the MMSI
     row = df[df["MMSI"].astype(str) == str(mmsi)]
 
     if row.empty:
@@ -83,6 +83,7 @@ def extract_ship_info(mmsi):
             time_str = f"{hours_ago}h {minutes_ago}m ago"
     except:
         total_minutes = 'Unknown'
+        time_str = 'Unknown'
 
     return (name, colour, country, ship_type, speed, status, lat, lon, timestamp, direction, rate_of_turn, length, width,
             flag_emoji, imo_number, draught, destination_country, destination_port, total_minutes, time_str, eta, distance)
@@ -105,7 +106,7 @@ def layout(mmsi):
     # Defines the mini map to be shown in the left half of the page
     mini_map = dcc.Graph(id="mini-map",figure=go.Figure(go.Scattermapbox(lat=[lat], lon=[lon], mode="markers", marker=dict(size=9, color=colour),
                                                                          text=[name], hoverinfo="text")).update_layout(
-        mapbox_style="open-street-map", mapbox_zoom=6, mapbox_center={"lat": lat, "lon": lon}, height=280, width=600, margin={"r": 0, "l": 0, "t": 0, "b": 0}),
+        mapbox_style="open-street-map", mapbox_zoom=6, mapbox_center={"lat": float(lat), "lon": float(lon)}, height=280, width=600, margin={"r": 0, "l": 0, "t": 0, "b": 0}),
                          config={"scrollZoom": True})
 
     # Returns the layout of the ship_info page
@@ -195,7 +196,7 @@ def layout(mmsi):
                     html.Div("Distance to Destination", style={"font-weight": "600", "color": "#555"}),
                     html.Div(f"{distance} km" if isinstance(distance, int) == True else distance, style={"font-weight": "500"}),
                     html.Div("Estimated Emissions", style={"font-weight": "600", "color": "#555"}),
-                    html.Div(f"{round(emissions/1000,3)} t CO₂ per kilometer" if emissions != "Unavailable" else emissions, style={"font-weight": "500"})],
+                    html.Div(f"{round(emissions/1000, 3)} t CO₂ per kilometer" if emissions != "Unavailable" else emissions, style={"font-weight": "500"})],
                     # Table-like layout styling
                     style={"display": "grid", "grid-template-columns": "170px auto", "row-gap": "12px"})],
             style={"border": "2px solid #dfdfdf", "border-radius": "10px", "padding": "15px", "width": "350px","position": "absolute", "top": "130px",

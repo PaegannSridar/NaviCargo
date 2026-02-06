@@ -145,11 +145,10 @@ def update_map(n_intervals, selected_types, selected_countries, clickData, exist
             text=[
                 (f"<span style='color:#8b8b8b; font-size:6px'>NaviCargo</span><br>"
                  f"<span style='font-size:18px; font-weight:bold'>Name:</span> " + f"<span style='font-size:18px'>{name}</span><br>" +
-                 f"<span style='color:darkslategray; font-weight:bold'>{status}</span> <br>"
-                 if not pd.isna(status) and status not in ("Unknown", None, '') else "<br>") +
+                 (f"<span style='color:darkslategray; font-weight:bold'>{status}</span> <br>"
+                 if not pd.isna(status) and status not in ("Unknown", None, '')else "")) +
                 f"<span style='font-size:14px'>{country}</span> <br>"
                 f"📍({round(float(lat), 5)}, {round(float(lon), 5)})"
-
                 for name, country, status, lat, lon in zip(df_copy["Name"], df_copy["Country of Origin"], df_copy["Navigational Status"],
                 df_copy["Latitude"], df_copy["Longitude"])],
             # Features of the tooltip box itself

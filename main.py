@@ -12,7 +12,7 @@ from emissions_calculations import emissions_per_km, emissions_factor, container
 
 logging.getLogger().setLevel(logging.ERROR)
 
-# import websocket & dataframe functions
+# Import websocket & dataframe functions
 from ais_data import start_websocket
 
 # Create Dash app

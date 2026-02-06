@@ -29,18 +29,19 @@ def build_graph_knn(csv_file, k=5):
 
     # Build BallTree in radians
     coords_radians = np.radians(coords)
-    tree = BallTree(coords_radians, metric="haversine")
+    tree = BallTree(coords_radians, metric='haversine')
 
     # k-Nearest Neighbours query
     distances, indices = tree.query(coords_radians, k=k+1)
 
+    # For each node in the tree, add
     for i, neighbors in enumerate(indices):
         for j, n in enumerate(neighbors):
             if n == i:
                 continue
             p1 = tuple(coords[i])
             p2 = tuple(coords[n])
-            dist_km = distances[i][j] * 6371.0
+            dist_km = haversine(p1, p2)
             G.add_edge(p1, p2, weight=dist_km)
 
     return G
@@ -72,7 +73,7 @@ def plot_path(path):
     fig = go.Figure()
 
     # Add the path trace
-    fig.add_trace(go.Scattermap(
+    fig.add_trace(go.Scattergeo(
         lon=df['Longitude'],
         lat=df['Latitude'],
         mode="markers",

@@ -6515,7 +6515,7 @@ GB,BNG,Bangor,GWN,1-------,9511.0,
 GB,RLG,Bar Light,,1-------,901.0,5332N 00319W
 GB,BCE,Barcaldine,AGB,1-------,901.0,5631N 00518W
 GB,BDZ,Bardsea,CMA,1-------,901.0,5409N 00304W
-GB,BKG,Barking/London,ESS,123-----,201.0,
+GB,BKG,Barking/London,ESS,123-----,201.0,5130N 00029E
 GB,BLZ,Barlborough,DBY,1----6--,901.0,5317N 00117W
 GB,BMU,Barmouth,,1-------,901.0,5243N 00403W
 GB,ABW,Barmouth (Abermaw),GWN,123-----,701.0,5243N 00403W
@@ -7169,7 +7169,7 @@ GB,LMA,Lochmaddy,ELS,1-------,1401.0,5736N 00711W
 GB,LRZ,"Lochranza, Isle of Arran",NAY,1-3-----,701.0,5542N 00518W
 GB,OCH,Lochs,ELS,1-------,901.0,5806N 00629W
 GB,LOZ,Lode,NFK,1-------,1501.0,
-GB,LON,London,LND,1---5---,701.0,
+GB,LON,London,LND,1---5---,701.0,5130N 00029E
 GB,LGP,London Gateway Port,ESS,123--6--,1107.0,5130N 00029E
 GB,LTP,London Thamesport,KEN,123-----,1001.0,5126N 00036E
 GB,LDY,Londonderry,DRY,1--4----,9511.0,
@@ -11462,7 +11462,6 @@ KR,YOC,Yochon,47,1-3-----,307.0,3639N 12827E
 KR,YGP,Yonggipo,28,1-------,1207.0,3757N 12443E
 KW,SAL,As Salimiyah,,1-3-----,607.0,2920N 04805E
 KW,KHT,As Sulaybikhat,AH,1-3-----,901.0,
-KW,DOH,Doha,KU,1-------,1901.0,2923N 04748E
 KW,JBD,Jebel Dhana,,1-------,8103.0,
 KW,KWM,Khor al Mufatta,,1-------,8103.0,
 KW,KWI,Kuwait,,1--45---,9601.0,
@@ -14273,7 +14272,7 @@ QA,RUS,Al Ruwais Qatar,MS,1-------,1801.0,2614N 05120E
 QA,ASN,Al Shaheen,,1-----7-,401.0,2633N 05204E
 QA,SLW,As Salwa,RA,1-------,1601.0,2444N 05045E
 QA,HMD,BGN/PCGN1956 - HAMAD,WA,1-------,1501.0,2500N 05137E
-QA,DOH,Doha,DA,1--45---,1307.0,
+QA,DOH,Doha,DA,1--45---,1307.0,2517N 05132E
 QA,HAL,Halul,,1-----7-,2201.0,
 QA,HNA,Hanna,,1-------,8103.0,
 QA,QAP,Qapco,US,1-------,1707.0,2455N 05134E

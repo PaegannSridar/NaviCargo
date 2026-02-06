@@ -4,11 +4,10 @@ import json
 import pandas as pd
 import time
 import os
-import datetime
 import warnings
 
 from mmsi_to_country import get_country_from_mmsi
-from ship_type_numbers import get_ship_type, get_ship_colour, ship_types
+from ship_type_numbers import get_ship_type, get_ship_colour
 from navigational_status import get_navigation_status
 from destination import get_destination
 
@@ -48,8 +47,8 @@ if os.path.exists("ais_data.csv"):
     # Filter all columns more than 20 hours old
     ais_df = ais_df.loc[ais_df["Timestamp"] >= now - pd.Timedelta(hours=20)]
 
-    # Keep only the last/ newest 60000 ships to track
-    ais_df = ais_df.tail(25000)
+    # Keep only the last/ newest 30000 ships to track
+    ais_df = ais_df.tail(30000)
     time.sleep(5)
 
 # Create new dataframe if CSV not available
@@ -127,7 +126,7 @@ def handle_position_report(data):
         if navigational_status == "Engaged in fishing":
             ais_df.loc[ais_df['MMSI'] == mmsi, ['Ship Type', 'Ship Colour']] = [ship_type, ship_colour]
     # Add a new row if ship doesn't exist in the Dataframe and the maximum limit hasn't been reached
-    elif ais_df.shape[0] < 25000:
+    elif ais_df.shape[0] < 30000:
         new_row = pd.DataFrame([[name, mmsi, lat, lon, speed, timestamp, ship_type, ship_colour, "Unknown", "Unknown",
                                  "Unknown", "Unknown", country, direction, "Unknown", "Unknown", rate_of_turn, navigational_status, "Unknown", "Unknown"]],
                                columns=ais_df.columns)
@@ -170,7 +169,7 @@ def handle_ship_static_data(data):
              destination_port, destination_country, country, length, width, imo_number, draught]
 
     # Add a new row if ship doesn't exist in the Dataframe and the maximum limit hasn't been reached
-    elif ais_df.shape[0] < 25000:
+    elif ais_df.shape[0] < 30000:
         new_row = pd.DataFrame([[name, mmsi, lat, lon, "Unknown", timestamp, ship_type,
                                  ship_colour, raw_destination, destination_code, destination_port,
                                  destination_country, country, "Unknown", length, width,
@@ -204,7 +203,7 @@ def handle_static_data_report(data):
             [name, lat, lon, timestamp, ship_type, ship_colour, country, length, width]
 
     # Add a new row if ship doesn't exist in the Dataframe and the maximum limit hasn't been reached
-    elif ais_df.shape[0] < 25000:
+    elif ais_df.shape[0] < 30000:
         new_row = pd.DataFrame([[name, mmsi, lat, lon, "Unknown", timestamp, ship_type,
                                  ship_colour, "Unknown", "Unknown", "Unknown", "Unknown", country, "Unknown", length, width,
                                  "Unknown", "Unknown", "Unknown", "Unknown"]], columns=ais_df.columns)
