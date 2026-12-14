@@ -13,7 +13,7 @@ from emissions_calculations import emissions_per_km, emissions_factor, container
 logging.getLogger().setLevel(logging.ERROR)
 
 # Import websocket & dataframe functions
-from ais_data import start_websocket
+from ais_data import start_websocket, REGIONS
 
 # Create Dash app
 app = Dash(__name__, use_pages=True, suppress_callback_exceptions=True)
@@ -228,9 +228,10 @@ def update_route_map(n_clicks, start_port, end_port, container_size, quantity):
     return fig, card, normal_border, normal_border
 
 if __name__ == "__main__":
-    # Start the websocket data collection thread (so ais_df populates)
-    ws_thread = threading.Thread(target=start_websocket, daemon=True)
-    ws_thread.start()
+    # Start one websocket stream per region
+    for box in REGIONS.values():
+        ws_thread = threading.Thread(target=start_websocket, args=(box,), daemon=True)
+        ws_thread.start()
     # Small wait so some data can populate
     time.sleep(2)
-    app.run(debug=True)
+    app.run(debug=True, use_reloader=False)
