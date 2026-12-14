@@ -1,0 +1,27 @@
+# Virtual environments
+freshenv/
+venv/
+.venv/
+env/
+
+# Secrets (API keys etc.)
+.env
+
+# IDE settings
+.idea/
+.vscode/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Databases created when the app runs
+*.db
+
+# Data generated while the app runs
+ais_data.csv
+recovered.csv
+
+# OS files
+.DS_Store
+Thumbs.db

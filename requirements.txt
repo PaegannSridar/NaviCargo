@@ -1,0 +1,10 @@
+dash
+plotly
+pandas
+numpy
+networkx
+scikit-learn
+websocket-client
+fuzzywuzzy
+python-Levenshtein
+python-dotenv
