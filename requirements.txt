@@ -8,3 +8,4 @@ websocket-client
 fuzzywuzzy
 python-Levenshtein
 python-dotenv
+psycopg[binary]
