@@ -88,7 +88,7 @@ def on_message(ws, message):
     global message_count
     global ais_df
     global last_processed_time
-    #print(message)
+    # print(message)
 
     data = json.loads(message)
     if "error" in data:
@@ -115,6 +115,7 @@ def on_message(ws, message):
             save_csv()
             message_count = 0
 
+
 # Handle PositionReport Messages
 def handle_position_report(data):
     global ais_df
@@ -139,7 +140,7 @@ def handle_position_report(data):
         ship_colour = 'Gold'
     else:
         ship_type = 'Unknown'
-        ship_colour = 'DarkTurquoise'
+        ship_colour = 'Gray'
 
     # Update relevant row if MMSI exists in the Dataframe
     if mmsi in ais_df["MMSI"].values:
@@ -173,21 +174,8 @@ def handle_ship_static_data(data):
     timestamp = metadata.get("time_utc")
     country = get_country_from_mmsi(mmsi)
     raw_destination = static_data.get("Destination")
-    destination_code = get_destination(raw_destination, str(country.split()[:-1]))[0] if ship_type not in ['Fishing',
-                                                                                                           'Towing',
-                                                                                                           'Tug Boat',
-                                                                                                           'Port Tender'] \
-        else 'Unknown'
-    destination_port = get_destination(raw_destination, str(country.split()[:-1]))[1] if ship_type not in ['Fishing',
-                                                                                                           'Towing',
-                                                                                                           'Tug Boat',
-                                                                                                           'Port Tender'] \
-        else 'Unknown'
-    destination_country = get_destination(raw_destination, str(country.split()[:-1]))[2] if ship_type not in ['Fishing',
-                                                                                                              'Towing',
-                                                                                                              'Tug Boat',
-                                                                                                              'Port Tender'] \
-        else 'Unknown'
+    (destination_code, destination_port, destination_country) = get_destination(raw_destination, " ".join(country.split()[:-1])) \
+        if ship_type not in ['Fishing', 'Towing', 'Tug Boat', 'Port Tender'] else 'Unknown'
     dimensions = static_data.get("Dimension")
     length = dimensions.get("A") + dimensions.get("B")
     width = dimensions.get("C") + dimensions.get("D")

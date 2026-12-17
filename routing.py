@@ -88,7 +88,7 @@ def plot_path(path):
         width=580,     # increase overall figure width
         height=400,     # increase figure height
         margin=dict(l=0, r=0, t=50, b=0),  # remove excess whitespace
-        mapbox=dict(
+        map=dict(
             style="open-street-map",
             zoom=3,
             center=dict(lat=sum(path_lats)/len(path_lats),

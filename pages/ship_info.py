@@ -4,7 +4,7 @@ from ais_data import return_df
 import plotly.graph_objects as go
 from datetime import datetime
 import math
-from routing import dm_to_decimal, calculate_eta
+from routing import calculate_eta
 from destination import destination_to_coordinates
 from emissions_calculations import emissions_per_km, emissions_factor
 
@@ -47,7 +47,7 @@ def extract_ship_info(mmsi):
     if destination_code != "Unknown":
         try:
             # Try to find the destination coordinates in the CSV file and attempt to calculate a distance with it
-            destination_coordinates = dm_to_decimal(destination_to_coordinates(destination_code))
+            destination_coordinates = destination_to_coordinates(destination_code)
             eta, distance = calculate_eta((lat,lon), destination_coordinates, float(speed))
 
             # If ETA is not 'Unavailable' then round it. The calculate ETA function either returns a float or 'Unavailable' if speed is 0
@@ -104,9 +104,9 @@ def layout(mmsi):
         emissions = "Unavailable"
 
     # Defines the mini map to be shown in the left half of the page
-    mini_map = dcc.Graph(id="mini-map",figure=go.Figure(go.Scattermapbox(lat=[lat], lon=[lon], mode="markers", marker=dict(size=9, color=colour),
+    mini_map = dcc.Graph(id="mini-map",figure=go.Figure(go.Scattermap(lat=[lat], lon=[lon], mode="markers", marker=dict(size=9, color=colour),
                                                                          text=[name], hoverinfo="text")).update_layout(
-        mapbox_style="open-street-map", mapbox_zoom=6, mapbox_center={"lat": float(lat), "lon": float(lon)}, height=280, width=600, margin={"r": 0, "l": 0, "t": 0, "b": 0}),
+        map_style="open-street-map", map_zoom=6, map_center={"lat": float(lat), "lon": float(lon)}, height=280, width=600, margin={"r": 0, "l": 0, "t": 0, "b": 0}),
                          config={"scrollZoom": True})
 
     # Returns the layout of the ship_info page

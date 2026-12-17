@@ -5,11 +5,13 @@ import logging
 import pandas as pd
 import dash
 import plotly.graph_objects as go
+import os
 from dash import Dash, dcc, html, Input, Output, State, no_update
-from routing import dm_to_decimal, shortest_maritime_route, build_graph_knn
+from routing import shortest_maritime_route, build_graph_knn
 from emissions_calculations import emissions_per_km, emissions_factor, container_emissions
+from dotenv import load_dotenv
 
-
+load_dotenv()
 logging.getLogger().setLevel(logging.ERROR)
 
 # Import websocket & dataframe functions
@@ -116,7 +118,7 @@ def handle_login_redirect(auth_data, current_path):
 
 # Function that displays the route and outputs route results
 def update_route_map(n_clicks, start_port, end_port, container_size, quantity):
-    locode_df = pd.read_csv('UN_LOCODE.csv')
+    locode_df = pd.read_csv(os.environ['PORTS_CSV'])
 
     # Border styles to update the filter boxes
     red_border = {"border": "2px solid red", "width": "250px"}
@@ -142,13 +144,9 @@ def update_route_map(n_clicks, start_port, end_port, container_size, quantity):
         return no_update, no_update, red_border, red_border
 
     # Convert port names to coordinates
-    start_locode = locode_df.loc[locode_df["Name"] == start_port, "Coordinates"].iloc[0]
-    end_locode   = locode_df.loc[locode_df["Name"] == end_port, "Coordinates"].iloc[0]
-    print(start_locode, end_locode)
-
-    # Coordinates in the CSV file are in degrees-minutes form. Convert this to decimal form.
-    start = dm_to_decimal(start_locode)
-    end   = dm_to_decimal(end_locode)
+    start = tuple(locode_df.loc[locode_df["port_name"] == start_port][['latitude', 'longitude']].iloc[0])
+    end   = tuple(locode_df.loc[locode_df["port_name"] == end_port][['latitude', 'longitude']].iloc[0])
+    print(start, end)
 
     # Build a graph of maritime routes
     graph = build_graph_knn('ais_nodes.csv')
@@ -166,7 +164,7 @@ def update_route_map(n_clicks, start_port, end_port, container_size, quantity):
     fig = go.Figure()
 
     # Add the path trace
-    fig.add_trace(go.Scattermapbox(
+    fig.add_trace(go.Scattermap(
         lon=lons,
         lat=lats,
         mode="lines",
@@ -176,7 +174,7 @@ def update_route_map(n_clicks, start_port, end_port, container_size, quantity):
     ))
 
     # Add START marker
-    fig.add_trace(go.Scattermapbox(
+    fig.add_trace(go.Scattermap(
         lat=[start[0]],
         lon=[start[1]],
         mode="markers",
@@ -186,7 +184,7 @@ def update_route_map(n_clicks, start_port, end_port, container_size, quantity):
     ))
 
     # Add END marker
-    fig.add_trace(go.Scattermapbox(
+    fig.add_trace(go.Scattermap(
         lat=[end[0]],
         lon=[end[1]],
         mode="markers",
@@ -197,9 +195,9 @@ def update_route_map(n_clicks, start_port, end_port, container_size, quantity):
     # Update layout: The centre of the map is the average of the coordinates that lie on the path
     fig.update_layout(
             margin={"r": 0, "t": 0, "l": 0, "b": 0},
-            mapbox_style='open-street-map',
-            mapbox_zoom=2,
-            mapbox_center=dict(lat=sum(lats) / len(lats),
+            map_style='open-street-map',
+            map_zoom=2,
+            map_center=dict(lat=sum(lats) / len(lats),
                         lon=sum(lons) / len(lons)),
             showlegend=False)
 
@@ -213,10 +211,13 @@ def update_route_map(n_clicks, start_port, end_port, container_size, quantity):
     days = int(time_hours // 24)  # whole days
     hours = int(time_hours % 24)  # remaining hours
 
+    start_code = tuple(map(lambda x: round(x,2), start))
+    end_code = tuple(map(lambda x: round(x,2), end))
+
     card = result_card(
-        start_code=start_locode,
+        start_code=str(start_code),
         start_name=start_port,
-        end_code=end_locode,
+        end_code=str(end_code),
         end_name=end_port,
         distance_km=dist,
         days=days,
