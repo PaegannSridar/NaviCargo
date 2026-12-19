@@ -5,6 +5,8 @@ import warnings
 import logging
 import dash
 
+from ship_type_numbers import get_ship_colour, get_ship_colour_from_name
+
 # Filter Warnings
 logging.getLogger().setLevel(logging.ERROR)
 warnings.filterwarnings("ignore")
@@ -121,23 +123,25 @@ def update_map(n_intervals, selected_types, selected_countries, clickData, exist
     pd.set_option('display.max_columns', None)
 
     df_copy = ais_df.copy()
-    # Remove ships with missing or invalid positions
-    # (AIS uses lat 91 / lon 181 to mean "not available")
-    df_copy["Latitude"] = pd.to_numeric(df_copy["Latitude"], errors="coerce")
-    df_copy["Longitude"] = pd.to_numeric(df_copy["Longitude"], errors="coerce")
-    df_copy = df_copy[
-        df_copy["Latitude"].between(-90, 90) &
-        df_copy["Longitude"].between(-180, 180)
-        ]
+
     print(df_copy)
+
+    # Only keep ships with valid coordinates
+    # (missing positions and AIS "not available" values like lat 91 / lon 181 are removed)
+    df_copy["latitude"] = pd.to_numeric(df_copy["latitude"], errors="coerce")
+    df_copy["longitude"] = pd.to_numeric(df_copy["longitude"], errors="coerce")
+    df_copy = df_copy[
+        df_copy["latitude"].between(-90, 90) &
+        df_copy["longitude"].between(-180, 180)
+        ]
 
     # Apply ship type filter
     if selected_types and len(selected_types) > 0:
-        df_copy = df_copy[df_copy["Ship Type"].isin(selected_types)]
+        df_copy = df_copy[df_copy["ship_type"].isin(selected_types)]
 
     # Apply country filter
     if selected_countries and len(selected_countries) > 0:
-        df_copy = df_copy[df_copy["Country of Origin"].isin(selected_countries)]
+        df_copy = df_copy[df_copy["country_of_origin"].isin(selected_countries)]
 
     # If empty existing figure, create a new one
     if existing_fig is None:
@@ -152,12 +156,12 @@ def update_map(n_intervals, selected_types, selected_countries, clickData, exist
     # Update ships markers
     if not df_copy.empty:
         fig.add_trace(go.Scattermap(
-            lat=df_copy["Latitude"],
-            lon=df_copy["Longitude"],
+            lat=df_copy["latitude"],
+            lon=df_copy["longitude"],
             mode='markers',
             marker=go.scattermap.Marker(
                 size=5,
-                color=df_copy["Ship Colour"].tolist(),
+                color=[get_ship_colour_from_name(ship) for ship in df_copy["ship_type"]],
                 opacity=0.8
             ),
             # The layout of the text shown on the tooltip popup
@@ -165,16 +169,16 @@ def update_map(n_intervals, selected_types, selected_countries, clickData, exist
                 (f"<span style='color:#8b8b8b; font-size:6px'>NaviCargo</span><br>"
                  f"<span style='font-size:18px; font-weight:bold'>Name:</span> " + f"<span style='font-size:18px'>{name}</span><br>" +
                  (f"<span style='color:darkslategray; font-weight:bold'>{status}</span> <br>"
-                  if not pd.isna(status) and status not in ("Unknown", None, '') else "")) +
+                  if pd.notna(status) else "")) +
                 f"<span style='font-size:14px'>{country}</span> <br>"
                 f"📍({round(float(lat), 5)}, {round(float(lon), 5)})"
                 for name, country, status, lat, lon in
-                zip(df_copy["Name"], df_copy["Country of Origin"], df_copy["Navigational Status"],
-                    df_copy["Latitude"], df_copy["Longitude"])],
+                zip(df_copy["name"], df_copy["country_of_origin"], df_copy["navigation_status"],
+                    df_copy["latitude"], df_copy["longitude"])],
             # Features of the tooltip box itself
             hoverinfo='text',
             hoverlabel=dict(bgcolor='white', font_size=12, font_color='black', bordercolor='Gainsboro'),
-            customdata=df_copy["MMSI"].astype(str).tolist()
+            customdata=df_copy["mmsi"].astype(str).tolist()
         ))
     else:
         # Add an empty trace so the map shows even if dataframe is empty
