@@ -17,9 +17,9 @@ CREATE TABLE IF NOT EXISTS ports
 CREATE TABLE IF NOT EXISTS ship_information
 (
     mmsi              INTEGER PRIMARY KEY,
-    name              VARCHAR(50),
-    ship_type         VARCHAR(50),
-    country_of_origin VARCHAR(50),
+    name              VARCHAR(100),
+    ship_type         VARCHAR(100),
+    country_of_origin VARCHAR(100),
     length            REAL,
     width             REAL,
     imo               INTEGER,
@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS journey_information
     destination_code  VARCHAR(5),
     direction         REAL,
     rate_of_turn      REAL,
-    navigation_status VARCHAR(60),
+    navigation_status VARCHAR(70),
     FOREIGN KEY (mmsi) REFERENCES ship_information (mmsi),
     FOREIGN KEY (destination_code) REFERENCES ports (locode)
 );
