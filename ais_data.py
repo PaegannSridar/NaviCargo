@@ -7,8 +7,6 @@ import os
 import warnings
 import threading
 
-from numpy.distutils.conv_template import header
-from datetime import datetime, timezone
 from mmsi_to_country import get_country_from_mmsi
 from ship_database import load_ships, position_report_update, ship_static_update, static_data_update, connect_to_db, \
     create_tables, load_reference_data
@@ -32,7 +30,6 @@ REGIONS = {
 
 # Create database connection and create tables
 connect_to_db()
-print("done")
 create_tables()
 load_reference_data()
 
@@ -79,7 +76,6 @@ def on_message(ws, message):
         position_reports = {}
         ship_static_messages = {}
         static_data_messages = {}
-        time.sleep(1)
 
 
 # Handle PositionReport Messages
@@ -104,7 +100,7 @@ def handle_position_report(data):
     if navigational_status == "Engaged in fishing":
         ship_type = 'Fishing'
     else:
-        ship_type = 'Unknown'
+        ship_type = None
 
     # Update relevant row if MMSI exists in the Dataframe
     if mmsi in ais_df["mmsi"].values:
@@ -119,7 +115,8 @@ def handle_position_report(data):
                                columns=ais_df.columns)
         ais_df = pd.concat([ais_df, new_row], ignore_index=True)
     # Ass data to Position Report buffer to update the database
-    position_reports[mmsi] = [lat, lon, speed, direction, rate_of_turn, navigational_status, pd.to_datetime(timestamp.rsplit(" ", 1)[0])]
+    position_reports[mmsi] = [lat, lon, speed, direction, rate_of_turn, navigational_status, name, country,
+                              pd.to_datetime(timestamp.rsplit(" ", 1)[0])]
 
 
 # Handle ShipStaticData Messages
@@ -138,14 +135,12 @@ def handle_ship_static_data(data):
     country = get_country_from_mmsi(mmsi)
     raw_destination = static_data.get("Destination")
     (destination_code, _, _) = get_destination(raw_destination, " ".join(country.split()[:-1])) \
-        if ship_type not in ['Fishing', 'Towing', 'Tug Boat', 'Port Tender'] else ('Unknown', 'Unknown', 'Unknown')
+        if ship_type not in ['Fishing', 'Towing', 'Tug Boat', 'Port Tender'] else (None, None, None)
     dimensions = static_data.get("Dimension")
-    length = dimensions.get("A") + dimensions.get("B")
-    width = dimensions.get("C") + dimensions.get("D")
-    length = "Unknown" if length == 0 else length
-    width = "Unknown" if width == 0 else width
-    imo_number = static_data.get("ImoNumber")
-    draught = static_data.get("MaximumStaticDraught")
+    length = (dimensions.get("A") + dimensions.get("B")) or None
+    width = (dimensions.get("C") + dimensions.get("D")) or None
+    imo_number = static_data.get("ImoNumber") or None
+    draught = static_data.get("MaximumStaticDraught") or None
 
     # Update relevant row if MMSI exists in the Dataframe
     if mmsi in ais_df["mmsi"].values:
@@ -154,11 +149,11 @@ def handle_ship_static_data(data):
 
     # Add a new row if ship doesn't exist in the Dataframe and the maximum limit hasn't been reached
     elif ais_df.shape[0] < 15000:
-        new_row = pd.DataFrame([[mmsi, name, ship_type, country, 'Unknown', lat, lon, timestamp]], columns=ais_df.columns)
+        new_row = pd.DataFrame([[mmsi, name, ship_type, country, None, lat, lon, timestamp]], columns=ais_df.columns)
         ais_df = pd.concat([ais_df, new_row], ignore_index=True)
     # Add data to Ship Static Data buffer to update the database
     ship_static_messages[mmsi] = [name, ship_type, country, length, width, imo_number, draught,
-                                  raw_destination, pd.to_datetime(timestamp.rsplit(" ", 1)[0])]
+                                  raw_destination, destination_code, pd.to_datetime(timestamp.rsplit(" ", 1)[0])]
 
 # Handle StaticDataReport Messages
 def handle_static_data_report(data):
@@ -174,10 +169,8 @@ def handle_static_data_report(data):
     country = get_country_from_mmsi(mmsi)
     ship_type = get_ship_type(static_data_report.get("ShipType"))
     dimensions = static_data_report.get("ReportB").get("Dimension")
-    length = dimensions.get("A") + dimensions.get("B")
-    width = dimensions.get("C") + dimensions.get("D")
-    length = "Unknown" if length == 0 else length
-    width = "Unknown" if width == 0 else width
+    length = (dimensions.get("A") + dimensions.get("B")) or None
+    width = (dimensions.get("C") + dimensions.get("D")) or None
 
     # Update relevant row if MMSI exists in the Dataframe
     if mmsi in ais_df["mmsi"].values:
@@ -186,7 +179,7 @@ def handle_static_data_report(data):
 
     # Add a new row if ship doesn't exist in the Dataframe and the maximum limit hasn't been reached
     elif ais_df.shape[0] < 15000:
-        new_row = pd.DataFrame([[mmsi, name, ship_type, country, 'Unknown', lat, lon, timestamp]], columns=ais_df.columns)
+        new_row = pd.DataFrame([[mmsi, name, ship_type, country, None, lat, lon, timestamp]], columns=ais_df.columns)
         ais_df = pd.concat([ais_df, new_row], ignore_index=True)
     # Add data to Static Data Report buffer to update database
     static_data_messages[mmsi] = [name, ship_type, country, length, width, pd.to_datetime(timestamp.rsplit(" ", 1)[0])]
