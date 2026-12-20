@@ -49,9 +49,10 @@ def position_report_update(data):
         with connection.transaction():
             with connection.cursor() as cur:
                 for mmsi, values in data.items():
-                    cur.execute("""INSERT INTO ship_information (mmsi)
-                                       VALUES (%s)
-                                       ON CONFLICT (mmsi) DO NOTHING """, (mmsi,))
+                    cur.execute("""INSERT INTO ship_information (mmsi, name, country_of_origin)
+                                       VALUES (%s, %s, %s)
+                                       ON CONFLICT (mmsi) DO NOTHING """,
+                                (mmsi, values[6], values[7]))
                     cur.execute("""INSERT INTO journey_information (mmsi, latitude, longitude, speed, last_seen, 
                                    direction, rate_of_turn, navigation_status)
                                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
@@ -63,7 +64,7 @@ def position_report_update(data):
                                    rate_of_turn = EXCLUDED.rate_of_turn,
                                    navigation_status = EXCLUDED.navigation_status,
                                    last_seen = EXCLUDED.last_seen""",
-                                (mmsi, values[0], values[1], values[2], values[6], values[3], values[4], values[5]))
+                                (mmsi, values[0], values[1], values[2], values[8], values[3], values[4], values[5]))
 
 # Update the database based on data from Ship Static Data messages
 def ship_static_update(data):
