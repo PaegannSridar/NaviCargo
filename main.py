@@ -11,6 +11,8 @@ from routing import shortest_maritime_route, build_graph_knn
 from emissions_calculations import emissions_per_km, emissions_factor, container_emissions
 from dotenv import load_dotenv
 
+from ship_database import connect_to_db, create_tables, load_reference_data
+
 load_dotenv()
 logging.getLogger().setLevel(logging.ERROR)
 
@@ -29,6 +31,10 @@ app.layout = html.Div([
     dcc.Store(id="auth-store", storage_type="session"),
     dash.page_container
 ])
+# Read ports CSV
+locode_df = pd.read_csv(os.environ['PORTS_CSV'])
+# Build a graph of maritime routes
+graph = build_graph_knn('ais_nodes.csv')
 
 # Import the function to display the route results
 from pages.route_page import result_card
@@ -118,7 +124,6 @@ def handle_login_redirect(auth_data, current_path):
 
 # Function that displays the route and outputs route results
 def update_route_map(n_clicks, start_port, end_port, container_size, quantity):
-    locode_df = pd.read_csv(os.environ['PORTS_CSV'])
 
     # Border styles to update the filter boxes
     red_border = {"border": "2px solid red", "width": "250px"}
@@ -147,9 +152,6 @@ def update_route_map(n_clicks, start_port, end_port, container_size, quantity):
     start = tuple(locode_df.loc[locode_df["port_name"] == start_port][['latitude', 'longitude']].iloc[0])
     end   = tuple(locode_df.loc[locode_df["port_name"] == end_port][['latitude', 'longitude']].iloc[0])
     print(start, end)
-
-    # Build a graph of maritime routes
-    graph = build_graph_knn('ais_nodes.csv')
 
     # Use the routing function
     path, dist = shortest_maritime_route(graph, start, end)
