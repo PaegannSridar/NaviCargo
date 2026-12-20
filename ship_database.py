@@ -1,4 +1,5 @@
 import os
+from datetime import datetime, timezone, timedelta
 
 import pandas as pd
 import psycopg
@@ -25,6 +26,15 @@ def create_tables():
     with connection.transaction():
         with connection.cursor() as cur:
             cur.execute(schema)
+
+# Remove journey information that is too old
+def remove_old():
+    cutoff_time = datetime.now(timezone.utc) - timedelta(hours=24)
+    with db_lock:
+        with connection.transaction():
+            with connection.cursor() as cur:
+                cur.execute("""DELETE FROM journey_information
+                               WHERE last_seen <= %s""", (cutoff_time,))
 
 # Load data about ports and countries into the database if the corresponding tables are empty
 def load_reference_data():
