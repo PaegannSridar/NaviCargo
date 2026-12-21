@@ -44,7 +44,7 @@ def layout():
     containers = ["10ft GP", "10ft HC", "20ft GP", "20ft HC", "30ft GP", "30ft HC", "40ft GP", "40ft HC"]
     map = go.Figure()
     map.update_layout(
-        map_style="open-street-map",
+        map_style="carto-voyager",
         height=600,
         width=1000,
         map_zoom=1,

@@ -29,7 +29,7 @@ dash.register_page(__name__, path="/")
 def create_initial_figure():
     fig = go.Figure()
     fig.update_layout(
-        map_style="open-street-map",
+        map_style="carto-voyager",
         height=800,
         map_zoom=2.4,
         map_center={"lat": 48, "lon": 10},

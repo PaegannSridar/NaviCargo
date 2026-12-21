@@ -1,7 +1,6 @@
 # Imports
 import threading
 import time
-import logging
 import pandas as pd
 import dash
 import plotly.graph_objects as go
@@ -10,14 +9,15 @@ from dash import Dash, dcc, html, Input, Output, State, no_update
 from routing import shortest_maritime_route, build_graph_knn
 from emissions_calculations import emissions_per_km, emissions_factor, container_emissions
 from dotenv import load_dotenv
+# Import the function to display the route results
+from pages.route_page import result_card
+# Import websocket & dataframe functions
+from ais_data import start_websocket, REGIONS, remove_ships
 
-from ship_database import connect_to_db, create_tables, load_reference_data
 
 load_dotenv()
-logging.getLogger().setLevel(logging.ERROR)
 
-# Import websocket & dataframe functions
-from ais_data import start_websocket, REGIONS
+
 
 # Create Dash app
 app = Dash(__name__, use_pages=True, suppress_callback_exceptions=True)
@@ -35,9 +35,6 @@ app.layout = html.Div([
 locode_df = pd.read_csv(os.environ['PORTS_CSV'])
 # Build a graph of maritime routes
 graph = build_graph_knn('ais_nodes.csv')
-
-# Import the function to display the route results
-from pages.route_page import result_card
 
 # When live_map sets clicked-mmsi-store (i.e. the user clicks on the ship marker), navigate to ship page
 @app.callback(
@@ -197,7 +194,7 @@ def update_route_map(n_clicks, start_port, end_port, container_size, quantity):
     # Update layout: The centre of the map is the average of the coordinates that lie on the path
     fig.update_layout(
             margin={"r": 0, "t": 0, "l": 0, "b": 0},
-            map_style='open-street-map',
+            map_style='carto-voyager',
             map_zoom=2,
             map_center=dict(lat=sum(lats) / len(lats),
                         lon=sum(lons) / len(lons)),
@@ -233,8 +230,10 @@ def update_route_map(n_clicks, start_port, end_port, container_size, quantity):
 if __name__ == "__main__":
     # Start one websocket stream per region
     for box in REGIONS.values():
-        ws_thread = threading.Thread(target=start_websocket, args=(box,), daemon=True)
-        ws_thread.start()
+        ws_thread1 = threading.Thread(target=start_websocket, args=(box,), daemon=True)
+        ws_thread1.start()
+    ws_thread2 = threading.Thread(target=remove_ships, daemon=True)
+    ws_thread2.start()
     # Small wait so some data can populate
     time.sleep(2)
     app.run(debug=True, use_reloader=False)
