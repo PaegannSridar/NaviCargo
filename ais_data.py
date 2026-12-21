@@ -1,25 +1,23 @@
 # Imports
+from datetime import datetime, timezone, timedelta
+
 import websocket
 import json
 import pandas as pd
 import time
 import os
-import warnings
 import threading
 
 from mmsi_to_country import get_country_from_mmsi
-from ship_database import load_ships, position_report_update, ship_static_update, static_data_update, connect_to_db, \
+from database.ship_database import load_ships, position_report_update, ship_static_update, static_data_update, connect_to_db, \
     create_tables, load_reference_data
-from ship_type_numbers import get_ship_type, get_ship_colour
+from ship_type_numbers import get_ship_type
 from navigational_status import get_navigation_status
 from destination import get_destination
 from dotenv import load_dotenv
 
 load_dotenv()
 df_lock = threading.Lock()
-
-# Ignore warnings
-warnings.filterwarnings("ignore")
 
 OPENWATERS_URL = "wss://ais.openwaters.io/v0/stream"
 USER_AGENT = "NaviCargo/1.0 (https://github.com/PaegannSridar/NaviCargo)"
@@ -41,6 +39,7 @@ static_data_messages = {}
 # Global counter for number of messages
 message_count = 0
 
+
 # Called when a message is received
 def on_message(ws, message):
     global message_count
@@ -59,7 +58,10 @@ def on_message(ws, message):
         print("Subscription confirmed")
         return
 
+    should_upload = False
+
     with df_lock:
+        message_count += 1
         # Call the respective subroutines to handle different types of messages
         if msg_type == "PositionReport":
             handle_position_report(data)
@@ -67,15 +69,21 @@ def on_message(ws, message):
             handle_ship_static_data(data)
         elif msg_type == "StaticDataReport":
             handle_static_data_report(data)
-    message_count += 1
-    if message_count == 10:
-        message_count = 0
-        position_report_update(position_reports)
-        ship_static_update(ship_static_messages)
-        static_data_update(static_data_messages)
-        position_reports = {}
-        ship_static_messages = {}
-        static_data_messages = {}
+
+        if message_count >= 300:
+            position_reports2 = position_reports
+            ship_static_messages2 = ship_static_messages
+            static_data_messages2 = static_data_messages
+            position_reports = {}
+            ship_static_messages = {}
+            static_data_messages = {}
+            message_count = 0
+            should_upload = True
+
+    if should_upload:
+        position_report_update(position_reports2)
+        ship_static_update(ship_static_messages2)
+        static_data_update(static_data_messages2)
 
 
 # Handle PositionReport Messages
@@ -90,7 +98,7 @@ def handle_position_report(data):
     lon = round(position_data.get("Longitude"), 4)
     speed = position_data.get("Sog")
     name = metadata.get("ShipName") or "Unknown Vessel"
-    timestamp = metadata.get("time_utc")
+    timestamp = pd.to_datetime(metadata.get("time_utc").rsplit(" ", 1)[0])
     direction = position_data.get("Cog")
     country = get_country_from_mmsi(mmsi)
     rate_of_turn = position_data.get("RateOfTurn")
@@ -104,7 +112,8 @@ def handle_position_report(data):
 
     # Update relevant row if MMSI exists in the Dataframe
     if mmsi in ais_df["mmsi"].values:
-        ais_df.loc[ais_df['mmsi'] == mmsi, ["name", "latitude", "longitude", "navigation_status", "country_of_origin", "last_seen"]] = \
+        ais_df.loc[ais_df['mmsi'] == mmsi, ["name", "latitude", "longitude", "navigation_status", "country_of_origin",
+                                            "last_seen"]] = \
             [name, lat, lon, navigational_status, country, timestamp]
 
         if navigational_status == "Engaged in fishing":
@@ -115,8 +124,7 @@ def handle_position_report(data):
                                columns=ais_df.columns)
         ais_df = pd.concat([ais_df, new_row], ignore_index=True)
     # Ass data to Position Report buffer to update the database
-    position_reports[mmsi] = [lat, lon, speed, direction, rate_of_turn, navigational_status, name, country,
-                              pd.to_datetime(timestamp.rsplit(" ", 1)[0])]
+    position_reports[mmsi] = [lat, lon, speed, direction, rate_of_turn, navigational_status, name, country, timestamp]
 
 
 # Handle ShipStaticData Messages
@@ -129,9 +137,8 @@ def handle_ship_static_data(data):
     lat = round(metadata.get("latitude"), 4)
     lon = round(metadata.get("longitude"), 4)
     ship_type = get_ship_type(static_data.get("Type"))
-    ship_colour = get_ship_colour(static_data.get("Type"))
     name = static_data.get("Name") or "Unknown Vessel"
-    timestamp = metadata.get("time_utc")
+    timestamp = pd.to_datetime(metadata.get("time_utc").rsplit(" ", 1)[0])
     country = get_country_from_mmsi(mmsi)
     raw_destination = static_data.get("Destination")
     (destination_code, _, _) = get_destination(raw_destination, " ".join(country.split()[:-1])) \
@@ -144,7 +151,8 @@ def handle_ship_static_data(data):
 
     # Update relevant row if MMSI exists in the Dataframe
     if mmsi in ais_df["mmsi"].values:
-        ais_df.loc[ais_df["mmsi"] == mmsi, ["name", "ship_type", "country_of_origin", "latitude", "longitude", "last_seen"]] = \
+        ais_df.loc[
+            ais_df["mmsi"] == mmsi, ["name", "ship_type", "country_of_origin", "latitude", "longitude", "last_seen"]] = \
             [name, ship_type, country, lat, lon, timestamp]
 
     # Add a new row if ship doesn't exist in the Dataframe and the maximum limit hasn't been reached
@@ -153,7 +161,8 @@ def handle_ship_static_data(data):
         ais_df = pd.concat([ais_df, new_row], ignore_index=True)
     # Add data to Ship Static Data buffer to update the database
     ship_static_messages[mmsi] = [name, ship_type, country, length, width, imo_number, draught,
-                                  raw_destination, destination_code, pd.to_datetime(timestamp.rsplit(" ", 1)[0])]
+                                  raw_destination, destination_code, timestamp]
+
 
 # Handle StaticDataReport Messages
 def handle_static_data_report(data):
@@ -165,7 +174,7 @@ def handle_static_data_report(data):
     lat = round(metadata.get("latitude"), 4)
     lon = round(metadata.get("longitude"), 4)
     name = metadata.get("ShipName") or "Unknown Vessel"
-    timestamp = metadata.get("time_utc")
+    timestamp = pd.to_datetime(metadata.get("time_utc").rsplit(" ", 1)[0])
     country = get_country_from_mmsi(mmsi)
     ship_type = get_ship_type(static_data_report.get("ShipType"))
     dimensions = static_data_report.get("ReportB").get("Dimension")
@@ -174,7 +183,8 @@ def handle_static_data_report(data):
 
     # Update relevant row if MMSI exists in the Dataframe
     if mmsi in ais_df["mmsi"].values:
-        ais_df.loc[ais_df["mmsi"] == mmsi, ["name", "ship_type", "country_of_origin","latitude", "longitude", "last_seen"]] = \
+        ais_df.loc[
+            ais_df["mmsi"] == mmsi, ["name", "ship_type", "country_of_origin", "latitude", "longitude", "last_seen"]] = \
             [name, ship_type, country, lat, lon, timestamp]
 
     # Add a new row if ship doesn't exist in the Dataframe and the maximum limit hasn't been reached
@@ -182,7 +192,20 @@ def handle_static_data_report(data):
         new_row = pd.DataFrame([[mmsi, name, ship_type, country, None, lat, lon, timestamp]], columns=ais_df.columns)
         ais_df = pd.concat([ais_df, new_row], ignore_index=True)
     # Add data to Static Data Report buffer to update database
-    static_data_messages[mmsi] = [name, ship_type, country, length, width, pd.to_datetime(timestamp.rsplit(" ", 1)[0])]
+    static_data_messages[mmsi] = [name, ship_type, country, length, width, timestamp]
+
+
+# Every hour, it checks for ships whose last message is too old
+def remove_ships():
+    global ais_df
+    while True:
+        try:
+            with df_lock:
+                ais_df = ais_df[ais_df["last_seen"] > datetime.now(timezone.utc) - timedelta(hours=24)]
+        except Exception as e:
+            print(e)
+        time.sleep(3600)
+
 
 # Error handlers
 def on_error(ws, error):
