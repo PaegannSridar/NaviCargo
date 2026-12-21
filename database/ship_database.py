@@ -1,10 +1,9 @@
 import os
-from datetime import datetime, timezone, timedelta
-
 import pandas as pd
 import psycopg
-from dotenv import load_dotenv
 import threading
+from datetime import datetime, timezone, timedelta
+from dotenv import load_dotenv
 
 connection = None
 db_lock = threading.Lock()
@@ -38,6 +37,7 @@ def remove_old():
 
 # Load data about ports and countries into the database if the corresponding tables are empty
 def load_reference_data():
+    remove_old()
     with connection.transaction():
         with connection.cursor() as cur:
             cur.execute("""SELECT 1 FROM countries LIMIT 1""")
@@ -146,7 +146,7 @@ def load_ship_information(mmsi):
                 navigation_status, port_name, ports.latitude AS port_lat, ports.longitude AS port_lon, countries.name AS destination_country
                                FROM ship_information LEFT JOIN journey_information ON journey_information.mmsi = ship_information.mmsi
                                LEFT JOIN ports ON journey_information.destination_code = ports.locode
-                               JOIN countries ON ports.country_code = countries.country_code
+                               LEFT JOIN countries ON ports.country_code = countries.country_code
                                WHERE ship_information.mmsi = %s""", (mmsi,))
                 rows = cur.fetchone()
                 if rows is None:
