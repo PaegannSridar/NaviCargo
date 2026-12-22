@@ -137,7 +137,7 @@ def handle_ship_static_data(data):
     lat = round(metadata.get("latitude"), 4)
     lon = round(metadata.get("longitude"), 4)
     ship_type = get_ship_type(static_data.get("Type"))
-    name = static_data.get("Name") or "Unknown Vessel"
+    name = static_data.get("Name") or None
     timestamp = pd.to_datetime(metadata.get("time_utc").rsplit(" ", 1)[0])
     country = get_country_from_mmsi(mmsi)
     raw_destination = static_data.get("Destination")
@@ -173,7 +173,7 @@ def handle_static_data_report(data):
     mmsi = metadata.get("MMSI")
     lat = round(metadata.get("latitude"), 4)
     lon = round(metadata.get("longitude"), 4)
-    name = metadata.get("ShipName") or "Unknown Vessel"
+    name = metadata.get("ShipName") or None
     timestamp = pd.to_datetime(metadata.get("time_utc").rsplit(" ", 1)[0])
     country = get_country_from_mmsi(mmsi)
     ship_type = get_ship_type(static_data_report.get("ShipType"))

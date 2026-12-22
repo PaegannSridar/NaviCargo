@@ -110,8 +110,9 @@ def layout(mmsi):
         ], style={"display": "flex", "background-color": "white",}),
         # Header with ship name and MMSI
         html.Div([
-            html.H2(f"{flag_emoji}  {name}", style={"margin-bottom": "0px"}),
-            html.Div(f"{ship_type} — MMSI {mmsi}" if ship_type != "Unknown" else f"MMSI {mmsi}", style={"color": "gray"}),
+            html.H2(f"{flag_emoji}  {name}"
+                    if pd.notna(name) else "Unknown Vessel", style={"margin-bottom": "0px"}),
+            html.Div(f"{ship_type} — MMSI {mmsi}" if pd.notna(ship_type) else f"MMSI {mmsi}", style={"color": "gray"}),
         ], style={"padding": "5px"}),
 
         html.Hr(),

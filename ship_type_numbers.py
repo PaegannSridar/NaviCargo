@@ -41,7 +41,7 @@ def get_ship_type(ship_type):
     try:
         ship_tuple = ship_types[ship_type]
     except:
-        return "Unknown"
+        return None
     return ship_tuple[0]
 
 

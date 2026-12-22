@@ -167,7 +167,8 @@ def update_map(n_intervals, selected_types, selected_countries, clickData, exist
             # The layout of the text shown on the tooltip popup
             text=[
                 (f"<span style='color:#8b8b8b; font-size:6px'>NaviCargo</span><br>"
-                 f"<span style='font-size:18px; font-weight:bold'>Name:</span> " + f"<span style='font-size:18px'>{name}</span><br>" +
+                 f"<span style='font-size:18px; font-weight:bold'>Name:</span> " + f"<span style='font-size:18px'>{name}</span><br>"
+                 if pd.notna(name) else "Unknown Vessel"+
                  (f"<span style='color:darkslategray; font-weight:bold'>{status}</span> <br>"
                   if pd.notna(status) else "")) +
                 f"<span style='font-size:14px'>{country}</span> <br>"
