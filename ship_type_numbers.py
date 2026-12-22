@@ -1,21 +1,40 @@
-ship_types = {20: ("Wing In Ground", "OliveDrab"), 21: ("Wing in Ground", "OliveDrab"), 22: ("Wing in Ground", "OliveDrab"), 23: ("Wing in Ground", "OliveDrab"),
-24: ("Wing in Ground", "OliveDrab"), 25: ("Wing in Ground", "OliveDrab"), 26: ("Wing in Ground", "OliveDrab"), 27: ("Wing in Ground", "OliveDrab"),
-28: ("Wing in Ground", "OliveDrab"), 29: ("Wing in Ground", "OliveDrab"), 30: ("Fishing", "Gold"), 31: ("Towing", "DarkGreen"), 32: ("Towing", "DarkGreen"),
-33: ("Dredging or Underwater Operations", "Black"), 34: ("Diving Operations", "Magenta"), 35: ("Military Operations", "Indigo"),
-36: ("Sailing Boat", "DarkSlateBlue"), 37: ("Pleasure Craft", "PeachPuff"), 40: ("High Speed Craft", "DarkOrange"), 41: ("High Speed Craft", "DarkOrange"),
-42: ("High Speed Craft", "DarkOrange"), 43: ("High Speed Craft", "DarkOrange"), 44: ("High Speed Craft", "DarkOrange"), 45: ("High Speed Craft", "DarkOrange"),
-46: ("High Speed Craft", "DarkOrange"), 47: ("High Speed Craft", "DarkOrange"), 48: ("High Speed Craft", "DarkOrange"), 49: ("High Speed Craft", "DarkOrange"),
-50: ("Pilot Vessel", "LightGreen"), 51: ("Search and Rescue vessel", "WhiteSmoke"), 52: ("Tug Boat", "Silver"), 53: ("Port Tender", "LimeGreen"),
-54: ("Anti-pollution Vessels", "Sienna"), 55: ("Law Enforcement", "SaddleBrown"), 56: ("Spare - Local Vessel", "DarkGoldenRod"),
-57: ("Spare - Local Vessel", "DarkGoldenRod"), 58: ("Medical Transport", "Tomato"), 59: ("Noncombatant ship", "LightCoral"), 60: ("Passenger Ship", "Crimson"),
-61: ("Passenger Ship", "Crimson"), 62: ("Passenger Ship", "Crimson"), 63: ("Passenger Ship", "Crimson"), 64: ("Passenger Ship", "Crimson"),
-65: ("Passenger Ship", "Crimson"), 66: ("Passenger Ship", "Crimson"), 67: ("Passenger Ship", "Crimson"), 68: ("Passenger Ship", "Crimson"),
-69: ("Passenger Ship", "Crimson"), 70: ("Cargo", "ForestGreen"), 71: ("Cargo", "ForestGreen"), 72: ("Cargo", "ForestGreen"), 73: ("Cargo", "ForestGreen"),
-74: ("Cargo", "ForestGreen"), 75: ("Cargo", "ForestGreen"), 76: ("Cargo", "ForestGreen"), 77: ("Cargo", "ForestGreen"), 78: ("Cargo", "ForestGreen"),
-79: ("Cargo", "ForestGreen"), 80: ("Tanker", "Navy"), 81: ("Tanker", "Navy"), 82: ("Tanker", "Navy"), 83: ("Tanker", "Navy"), 84: ("Tanker", "Navy"),
-85: ("Tanker", "Navy"), 86: ("Tanker", "Navy"), 87: ("Tanker", "Navy"), 88: ("Tanker", "Navy"), 89: ("Tanker", "Navy"), 90: ("Other Type", "RoyalBlue"),
-91: ("Other Type", "RoyalBlue"), 92: ("Other Type", "RoyalBlue"), 93: ("Other Type", "RoyalBlue"), 94: ("Other Type", "RoyalBlue"), 95: ("Other Type", "RoyalBlue"),
-96: ("Other Type", "RoyalBlue"), 97: ("Other Type", "RoyalBlue"), 98: ("Other Type", "RoyalBlue"), 99: ("Other Type", "RoyalBlue")}
+ship_types = {20: ("Wing In Ground", "olivedrab"), 21: ("Wing in Ground", "olivedrab"),
+              22: ("Wing in Ground", "olivedrab"), 23: ("Wing in Ground", "olivedrab"),
+              24: ("Wing in Ground", "olivedrab"), 25: ("Wing in Ground", "olivedrab"),
+              26: ("Wing in Ground", "olivedrab"), 27: ("Wing in Ground", "olivedrab"),
+              28: ("Wing in Ground", "olivedrab"), 29: ("Wing in Ground", "olivedrab"), 30: ("Fishing", "gold"),
+              31: ("Towing", "darkgreen"), 32: ("Towing", "darkgreen"),
+              33: ("Dredging or Underwater Operations", "black"), 34: ("Diving Operations", "magenta"),
+              35: ("Military Operations", "indigo"),
+              36: ("Sailing Boat", "darkslateblue"), 37: ("Pleasure Craft", "peachpuff"),
+              40: ("High Speed Craft", "darkorange"), 41: ("High Speed Craft", "darkorange"),
+              42: ("High Speed Craft", "darkorange"), 43: ("High Speed Craft", "darkorange"),
+              44: ("High Speed Craft", "darkorange"), 45: ("High Speed Craft", "darkorange"),
+              46: ("High Speed Craft", "darkorange"), 47: ("High Speed Craft", "darkorange"),
+              48: ("High Speed Craft", "darkorange"), 49: ("High Speed Craft", "darkorange"),
+              50: ("Pilot Vessel", "lightgreen"), 51: ("Search and Rescue vessel", "whitesmoke"),
+              52: ("Tug Boat", "silver"), 53: ("Port Tender", "limegreen"),
+              54: ("Anti-pollution Vessels", "sienna"), 55: ("Law Enforcement", "saddlebrown"),
+              56: ("Spare - Local Vessel", "darkgoldenrod"),
+              57: ("Spare - Local Vessel", "darkgoldenrod"), 58: ("Medical Transport", "tomato"),
+              59: ("Noncombatant ship", "lightcoral"), 60: ("Passenger Ship", "crimson"),
+              61: ("Passenger Ship", "crimson"), 62: ("Passenger Ship", "crimson"), 63: ("Passenger Ship", "crimson"),
+              64: ("Passenger Ship", "crimson"),
+              65: ("Passenger Ship", "crimson"), 66: ("Passenger Ship", "crimson"), 67: ("Passenger Ship", "crimson"),
+              68: ("Passenger Ship", "crimson"),
+              69: ("Passenger Ship", "crimson"), 70: ("Cargo", "forestgreen"), 71: ("Cargo", "forestgreen"),
+              72: ("Cargo", "forestgreen"), 73: ("Cargo", "forestgreen"),
+              74: ("Cargo", "forestgreen"), 75: ("Cargo", "forestgreen"), 76: ("Cargo", "forestgreen"),
+              77: ("Cargo", "forestgreen"), 78: ("Cargo", "forestgreen"),
+              79: ("Cargo", "forestgreen"), 80: ("Tanker", "navy"), 81: ("Tanker", "navy"), 82: ("Tanker", "navy"),
+              83: ("Tanker", "navy"), 84: ("Tanker", "navy"),
+              85: ("Tanker", "navy"), 86: ("Tanker", "navy"), 87: ("Tanker", "navy"), 88: ("Tanker", "navy"),
+              89: ("Tanker", "navy"), 90: ("Other Type", "royalblue"),
+              91: ("Other Type", "royalblue"), 92: ("Other Type", "royalblue"), 93: ("Other Type", "royalblue"),
+              94: ("Other Type", "royalblue"), 95: ("Other Type", "royalblue"),
+              96: ("Other Type", "royalblue"), 97: ("Other Type", "royalblue"), 98: ("Other Type", "royalblue"),
+              99: ("Other Type", "royalblue")}
+
 
 # Get the ship type string
 def get_ship_type(ship_type):
@@ -25,10 +44,22 @@ def get_ship_type(ship_type):
         return "Unknown"
     return ship_tuple[0]
 
+
 # Get the colour of the ship that will be used in the map
 def get_ship_colour(ship_type):
     try:
         ship_tuple = ship_types[ship_type]
     except:
-        return "DarkTurquoise"
+        return "gray"
     return ship_tuple[1]
+
+# Map each ship type name to its map colour, e.g. "Fishing" -> "Gold"
+ship_colours_by_name = {name: colour for name, colour in ship_types.values()}
+
+# Get the map colour from a ship type name (used when the type comes from the database)
+def get_ship_colour_from_name(ship_type_name):
+    try:
+        colour = ship_colours_by_name[ship_type_name]
+    except:
+        return "gray"
+    return colour
