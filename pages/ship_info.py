@@ -1,54 +1,47 @@
-from dash import html, dcc
 import dash
-from ais_data import return_df
 import plotly.graph_objects as go
-from datetime import datetime
 import math
+import pandas as pd
+from dash import html, dcc
+from datetime import datetime, timezone
 from routing import calculate_eta
-from destination import destination_to_coordinates
 from emissions_calculations import emissions_per_km, emissions_factor
+from database.ship_database import load_ship_information
+from ship_type_numbers import get_ship_colour_from_name
 
 dash.register_page(__name__, path_template="/ship/<mmsi>")
 
 # Extract all ship information to be displayed on the page
 def extract_ship_info(mmsi):
-    df = return_df()
-
-    # Get the dataframe row that corresponds to the MMSI
-    row = df[df["MMSI"].astype(str) == str(mmsi)]
-
-    if row.empty:
-        return html.Div([html.H3(f"Ship {mmsi} not found")])
-
-    ship = row.iloc[0]
+    ship = load_ship_information(mmsi)
 
     # Extract data
-    name = ship["Name"]
-    colour = ship["Ship Colour"]
-    country = ship["Country of Origin"]
-    ship_type = ship["Ship Type"]
-    speed = ship["Speed"]
-    status = ship["Navigational Status"]
-    lat = ship["Latitude"]
-    lon = ship["Longitude"]
-    timestamp = str(ship["Timestamp"])
-    direction = ship["Direction"]
-    rate_of_turn = ship["Rate of Turn"]
-    length = ship["Length"]
-    width = ship["Width"]
+    name = ship["name"]
+    ship_type = ship["ship_type"]
+    colour = get_ship_colour_from_name(ship_type)
+    lat = ship["latitude"]
+    lon = ship["longitude"]
+    country = ship["country_of_origin"]
+    status = ship["navigation_status"]
+    speed = ship["speed"]
+    timestamp = ship["last_seen"]
+    direction = ship["direction"]
+    rate_of_turn = ship["rate_of_turn"]
+    length = ship["length"]
+    width = ship["width"]
     flag_emoji = country.split()[-1]
-    imo_number = ship["IMO"]
-    draught = ship["Draught"]
-    destination_country = ship["Destination Country"]
-    destination_port = ship["Destination Port/ City"]
-    destination_code = ship["Destination Code"]
+    imo_number = ship["imo"]
+    draught = ship["draught"]
+    destination_country = ship["destination_country"]
+    destination_port = ship["port_name"]
+    destination_lat = ship["port_lat"]
+    destination_lon = ship["port_lon"]
 
     # Only if the destination is known can we try to get the distance and ETA
-    if destination_code != "Unknown":
+    if pd.notna(destination_lat) and pd.notna(destination_lon) and pd.notna(speed):
         try:
-            # Try to find the destination coordinates in the CSV file and attempt to calculate a distance with it
-            destination_coordinates = destination_to_coordinates(destination_code)
-            eta, distance = calculate_eta((lat,lon), destination_coordinates, float(speed))
+            destination_coordinates = (destination_lat, destination_lon)
+            eta, distance = calculate_eta((lat,lon), destination_coordinates, speed)
 
             # If ETA is not 'Unavailable' then round it. The calculate ETA function either returns a float or 'Unavailable' if speed is 0
             if not isinstance(eta, str):
@@ -67,15 +60,10 @@ def extract_ship_info(mmsi):
         distance = "Unavailable"
 
     try:
-        # In order to convert to timestamp data type anything smaller than seconds and the '+ UTC...' needs to be removed
-        clean_time = timestamp.split(".")[0]
-
-        # Convert to timestamp in order to subtract from current time
-        dt = datetime.strptime(clean_time, "%Y-%m-%d %H:%M:%S")
-        total_minutes = math.floor((datetime.utcnow() - dt).total_seconds() / 60)
-        hours_ago = total_minutes // 60
-        minutes_ago = total_minutes % 60
-
+        # Find the total number of minutes since last message
+        total_minutes = (datetime.now(timezone.utc) - timestamp).total_seconds() / 60
+        hours_ago = math.floor(total_minutes / 60)
+        minutes_ago = math.floor(total_minutes - hours_ago * 60)
         # Create a string that will display time in a nice format
         if total_minutes < 60:
             time_str = f"{minutes_ago} minutes ago"
@@ -96,17 +84,15 @@ def layout(mmsi):
      flag_emoji, imo_number, draught, destination_country, destination_port, total_minutes, time_str, eta, distance) = extract_ship_info(mmsi)
 
     # If the required information is available then calculate emissions
-    if ship_type != "Unknown" and speed != "Unknown":
-
-        emissions = emissions_per_km(ship_type, emissions_factor, float(speed),
-                                     float(length) if length != "Unknown" else None, float(width) if width != "Unknown" else None)
+    if pd.notna(ship_type) and pd.notna(speed):
+        emissions = emissions_per_km(ship_type, emissions_factor, speed, length, width)
     else:
         emissions = "Unavailable"
 
     # Defines the mini map to be shown in the left half of the page
     mini_map = dcc.Graph(id="mini-map",figure=go.Figure(go.Scattermap(lat=[lat], lon=[lon], mode="markers", marker=dict(size=9, color=colour),
                                                                          text=[name], hoverinfo="text")).update_layout(
-        map_style="open-street-map", map_zoom=6, map_center={"lat": float(lat), "lon": float(lon)}, height=280, width=600, margin={"r": 0, "l": 0, "t": 0, "b": 0}),
+        map_style="carto-voyager", map_zoom=6, map_center={"lat": lat, "lon": lon}, height=280, width=600, margin={"r": 0, "l": 0, "t": 0, "b": 0}),
                          config={"scrollZoom": True})
 
     # Returns the layout of the ship_info page
@@ -153,23 +139,23 @@ def layout(mmsi):
                 # A 2-column table layout. There are checks so that any empty or unknown information is displayed with a '-'
                 html.Div([
                     html.Div("Speed", style={"font-weight": "600", "color": "#555"}),
-                    html.Div(f"{speed} kn" if speed != "Unknown" else "-", style={"font-weight": "500"}),
+                    html.Div(f"{speed} kn" if pd.notna(speed) else "-", style={"font-weight": "500"}),
                     html.Div("Direction", style={"font-weight": "600", "color": "#555"}),
-                    html.Div(f"{direction}°" if direction != "Unknown" else "-", style={"font-weight": "500"}),
+                    html.Div(f"{direction}°" if pd.notna(direction) else "-", style={"font-weight": "500"}),
                     html.Div("Rate of Turn", style={"font-weight": "600", "color": "#555"}),
-                    html.Div(f"{rate_of_turn} °/min" if rate_of_turn != "Unknown" else "-", style={"font-weight": "500"}),
+                    html.Div(f"{rate_of_turn} °/min" if pd.notna(rate_of_turn) else "-", style={"font-weight": "500"}),
                     html.Div("Length", style={"font-weight": "600", "color": "#555"}),
-                    html.Div(f"{length} m" if (length != 0 and length !="Unknown") else "-", style={"font-weight": "500"}),
+                    html.Div(f"{length} m" if pd.notna(length) else "-", style={"font-weight": "500"}),
                     html.Div("Width", style={"font-weight": "600", "color": "#555"}),
-                    html.Div(f"{width} m" if (width != 0 and width != "Unknown") else "-", style={"font-weight": "500"}),
+                    html.Div(f"{width} m" if pd.notna(width) else "-", style={"font-weight": "500"}),
                     html.Div("Destination Country", style={"font-weight": "600", "color": "#555"}),
-                    html.Div(destination_country if destination_country != "Unknown" else "-", style={"font-weight": "500"}),
+                    html.Div(destination_country if pd.notna(destination_country) else "-", style={"font-weight": "500"}),
                     html.Div("Destination Port", style={"font-weight": "600", "color": "#555"}),
-                    html.Div(destination_port if destination_port != "Unknown" else "-", style={"font-weight": "500"}),
+                    html.Div(destination_port if pd.notna(destination_port) else "-", style={"font-weight": "500"}),
                     html.Div("IMO", style={"font-weight": "600", "color": "#555"}),
-                    html.Div(imo_number if (imo_number != "Unknown" and imo_number != 0) else "-", style={"font-weight": "500"}),
+                    html.Div(imo_number if pd.notna(imo_number) else "-", style={"font-weight": "500"}),
                     html.Div("Draught", style={"font-weight": "600", "color": "#555"}),
-                    html.Div(f"{draught} m" if draught != "Unknown" else "-", style={"font-weight": "500"}),
+                    html.Div(f"{draught} m" if pd.notna(draught) else "-", style={"font-weight": "500"}),
                     html.Div("Last AIS Message", style={"font-weight": "600", "color": "#555"}),
                     html.Div(f"{timestamp} ({time_str})", style={"font-weight": "500"})],
                     # Table-like layout styling
@@ -184,13 +170,13 @@ def layout(mmsi):
                     html.Div("Name", style={"font-weight": "600", "color": "#555"}),
                     html.Div(name, style={"font-weight": "500"}),
                     html.Div("Country", style={"font-weight": "600", "color": "#555"}),
-                    html.Div(country if country != "Unknown" else "-", style={"font-weight": "500"}),
+                    html.Div(country if pd.notna(country) else "-", style={"font-weight": "500"}),
                     html.Div("Ship Type", style={"font-weight": "600", "color": "#555"}),
-                    html.Div(ship_type if ship_type != "Unknown" else "-", style={"font-weight": "500"}),
+                    html.Div(ship_type if pd.notna(ship_type) else "-", style={"font-weight": "500"}),
                     html.Div("MMSI", style={"font-weight": "600", "color": "#555"}),
-                    html.Div(mmsi if mmsi != "Unknown" else "-", style={"font-weight": "500"}),
+                    html.Div(mmsi if pd.notna(mmsi) else "-", style={"font-weight": "500"}),
                     html.Div("Status", style={"font-weight": "600", "color": "#555"}),
-                    html.Div(status if status != "Unknown" else "-", style={"font-weight": "500"}),
+                    html.Div(status if pd.notna(status) else "-", style={"font-weight": "500"}),
                     html.Div("ETA", style={"font-weight": "600", "color": "#555"}),
                     html.Div(f"{eta} hours" if eta != "Unavailable" else eta, style={"font-weight": "500"}),
                     html.Div("Distance to Destination", style={"font-weight": "600", "color": "#555"}),
