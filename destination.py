@@ -125,9 +125,12 @@ def parse_with_separator(raw_destination, country_of_origin=None):
 # Main entry function for resolving raw destinations into structured info.
 def get_destination(raw_destination, country_of_origin=None):
     if raw_destination.lower() == "coastguard" or "fishing" in raw_destination.lower():
-        return "Unknown", "Unknown", "Unknown"
+        return None, None, None
     raw_destination = raw_destination.strip()
     raw_destination = clean_port_name(raw_destination)
+    # If nothing is left after removing suffixes (e.g. "ANCH"), there is no destination to match
+    if not raw_destination:
+        return None, None, None
     # CASE 1: Direct LOCODE
     if len(raw_destination.replace(' ', '')) == 5:
         code, name, country = lookup_locode(raw_destination)
@@ -151,7 +154,7 @@ def get_destination(raw_destination, country_of_origin=None):
         port = ports.loc[ports['port_name'] == match_name].iloc[0]
         return port['locode'], match_name, country_name_from_code(port['country_code'])
 
-    return 'Unknown', 'Unknown', 'Unknown'
+    return None, None, None
 
 
 # Returns the port's coordinates as decimal (latitude, longitude), or None if unknown.

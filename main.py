@@ -9,8 +9,6 @@ from dash import Dash, dcc, html, Input, Output, State, no_update
 from routing import shortest_maritime_route, build_graph_knn
 from emissions_calculations import emissions_per_km, emissions_factor, container_emissions
 from dotenv import load_dotenv
-# Import the function to display the route results
-from pages.route_page import result_card
 # Import websocket & dataframe functions
 from ais_data import start_websocket, REGIONS, remove_ships
 
@@ -22,6 +20,9 @@ load_dotenv()
 # Create Dash app
 app = Dash(__name__, use_pages=True, suppress_callback_exceptions=True)
 server = app.server
+
+# Import the function to display the route results
+from pages.route_page import result_card
 
 # App layout
 app.layout = html.Div([
