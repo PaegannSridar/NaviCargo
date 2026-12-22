@@ -41,3 +41,9 @@ CREATE TABLE IF NOT EXISTS journey_information
     FOREIGN KEY (mmsi) REFERENCES ship_information (mmsi),
     FOREIGN KEY (destination_code) REFERENCES ports (locode)
 );
+
+CREATE TABLE IF NOT EXISTS users
+(
+    email         TEXT PRIMARY KEY,
+    password_hash TEXT NOT NULL
+);
