@@ -46,6 +46,8 @@ def build_graph_knn(csv_file, k=5):
 
     return G
 
+# Build a graph of maritime routes
+graph = build_graph_knn("ais_nodes.csv")
 
 def shortest_maritime_route(G, start, end):
     # Find the closest nodes in graph
@@ -102,8 +104,6 @@ def calculate_eta(current_loc, destination, current_speed_knots):
     # Speed is stored in my dataframe and displayed on the page in knots.
     # Convert to km/h in order to calculate ETA in hours
     current_speed_km = current_speed_knots * 1.852
-
-    graph = build_graph_knn("ais_nodes.csv")
     route, distance = shortest_maritime_route(graph, current_loc, destination)
     if current_speed_km != 0:
         eta = distance / current_speed_km

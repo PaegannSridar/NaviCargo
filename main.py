@@ -6,7 +6,7 @@ import dash
 import plotly.graph_objects as go
 import os
 from dash import Dash, dcc, html, Input, Output, State, no_update
-from routing import shortest_maritime_route, build_graph_knn
+from routing import shortest_maritime_route, build_graph_knn, graph
 from emissions_calculations import emissions_per_km, emissions_factor, container_emissions
 from dotenv import load_dotenv
 # Import websocket & dataframe functions
@@ -34,8 +34,6 @@ app.layout = html.Div([
 ])
 # Read ports CSV
 locode_df = pd.read_csv(os.environ['PORTS_CSV'])
-# Build a graph of maritime routes
-graph = build_graph_knn('ais_nodes.csv')
 
 # When live_map sets clicked-mmsi-store (i.e. the user clicks on the ship marker), navigate to ship page
 @app.callback(
