@@ -20,7 +20,7 @@ def connect_to_db():
 
 # Create tables in the database according to the schema
 def create_tables():
-    with open("schema.sql", "r") as file:
+    with open("database/schema.sql", "r") as file:
         schema = file.read()
     with connection.transaction():
         with connection.cursor() as cur:
